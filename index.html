@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 新年快乐 · 许愿墙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#2b0608,#570d12 55%,#7a141c);color:#ffe9b8;min-height:100vh;overflow-x:hidden}
+#fw{position:fixed;inset:0;pointer-events:none;z-index:1}
+.lanterns{display:flex;justify-content:space-around;padding:14px 8px 0;position:relative;z-index:2}
+.lantern{width:54px;height:64px;background:radial-gradient(circle at 50% 40%,#ff6b5e,#c81e1e 70%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#ffd76a;font-weight:700;box-shadow:0 0 26px #ff9a3c88;animation:sway 3s ease-in-out infinite alternate;transform-origin:top center}
+.lantern:nth-child(2n){animation-delay:.7s}.lantern:nth-child(3n){animation-delay:1.3s}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:24px 18px 70px;text-align:center}
+h1{font-size:clamp(38px,9vw,64px);letter-spacing:.08em;color:#ffd76a;text-shadow:0 0 24px #ff9a3c}
+.sub{margin:10px 0 22px;color:#ffcf9e}
+.count{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.box{background:#ffffff14;border:1px solid #ffd76a55;border-radius:14px;padding:12px 8px;min-width:68px}
+.box b{font-size:30px;display:block;color:#fff}.box span{font-size:12px;color:#ffcf9e}
+button{background:linear-gradient(180deg,#e63b2e,#b3121a);color:#ffe9b8;border:1px solid #ffd76a88;border-radius:999px;padding:12px 26px;font-size:16px;cursor:pointer;box-shadow:0 6px 20px #0006}
+button:active{transform:scale(.97)}
+.card{background:#ffffff10;border:1px solid #ffd76a44;border-radius:18px;padding:22px;margin:26px 0;backdrop-filter:blur(4px)}
+.card h2{color:#ffd76a;margin-bottom:14px;letter-spacing:.1em}
+#blessing{min-height:86px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-size:18px;line-height:1.6}
+#blessing .tag{font-size:13px;background:#ffd76a;color:#7a141c;border-radius:999px;padding:2px 12px;font-weight:700}
+form{display:flex;flex-direction:column;gap:10px}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffd76a55;background:#2b060899;color:#ffe9b8;font-size:15px}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px;text-align:left}
+.wish{border-radius:14px;padding:14px;color:#3a2405;min-height:104px;box-shadow:0 8px 18px #0005;word-break:break-word}
+.wish small{display:block;margin-top:10px;opacity:.75}
+.wish .like{margin-top:8px;padding:4px 12px;font-size:13px}
+.hint{font-size:13px;color:#ffcf9e;margin-top:10px}
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+<div class="lanterns"><div class="lantern">福</div><div class="lantern">春</div><div class="lantern">喜</div><div class="lantern">乐</div></div>
+<main>
+<h1 id="title">2027 新年快乐</h1>
+<p class="sub">愿新的一年，平安喜乐，万事顺遂</p>
+<div class="count">
+<div class="box"><b id="d">0</b><span>天</span></div>
+<div class="box"><b id="h">0</b><span>时</span></div>
+<div class="box"><b id="m">0</b><span>分</span></div>
+<div class="box"><b id="s">0</b><span>秒</span></div>
+</div>
+<button id="boom">🎆 放烟花</button>
+<p class="hint">点一点夜空，也能放一朵烟花</p>
+
+<section class="card">
+<h2>🧧 抽一张新年祝福签</h2>
+<div id="blessing">新的一年，好运正在路上……</div>
+<button id="draw">抽签</button>
+</section>
+
+<section class="card">
+<h2>🏮 新年许愿墙</h2>
+<form id="form">
+<textarea id="wish" rows="3" maxlength="120" placeholder="写下你的新年愿望……" required></textarea>
+<input id="name" maxlength="20" placeholder="你的名字（可选）">
+<select id="color">
+<option value="#ffe3a3">金色灯</option><option value="#ffb3ab">红色灯</option>
+<option value="#c9b8ff">星紫色灯</option><option value="#a8e6cf">青绿色灯</option>
+<option value="#ffd1ec">粉色灯</option>
+</select>
+<button type="submit">挂上许愿墙</button>
+</form>
+<div id="wall"></div>
+</section>
+<p class="hint">Happy New Year 2027 ✨</p>
+</main>
+<script>
+const cv=document.getElementById('fw'),ctx=cv.getContext('2d');let W,H,parts=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+function fire(x,y){const hue=Math.random()*360;for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*4.5;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60+Math.random()*40,hue})}}
+function loop(){ctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;ctx.beginPath();ctx.arc(p.x,p.y,2,0,7);ctx.fillStyle=`hsla(${p.hue},95%,68%,${p.life/80})`;ctx.fill()}requestAnimationFrame(loop)}loop();
+setInterval(()=>fire(Math.random()*W,H*.15+Math.random()*H*.35),1600);
+document.getElementById('boom').onclick=()=>{for(let i=0;i<3;i++)setTimeout(()=>fire(W*.2+Math.random()*W*.6,H*.15+Math.random()*H*.3),i*180)};
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,input,textarea,select,.card'))fire(e.clientX,e.clientY)});
+const target=new Date('2027-01-01T00:00:00');
+function tick(){let diff=target-Date.now();if(diff<=0){document.getElementById('title').textContent='🎉 2027 新年快乐！';diff=0;if(!tick.done){tick.done=1;for(let i=0;i<8;i++)setTimeout(()=>fire(Math.random()*W,H*.2+Math.random()*H*.3),i*250)}}
+const s=Math.floor(diff/1000);d.textContent=Math.floor(s/86400);h.textContent=Math.floor(s%86400/3600);m.textContent=Math.floor(s%3600/60);document.getElementById('s').textContent=s%60}
+setInterval(tick,500);tick();
+const signs=[['健康签','身体棒棒，吃嘛嘛香，新的一年无病无灾。'],['财运签','财源滚滚，钱包鼓鼓，好运挡都挡不住。'],['事业签','步步高升，所愿皆成，努力都有回报。'],['桃花签','良缘将至，心动的人也在悄悄靠近你。'],['学业签','金榜题名，逢考必过，脑子转得飞快。'],['出行签','一路平安，山海皆可平，处处是风景。'],['平安签','岁岁平安，家人安康，日子温暖明亮。'],['惊喜签','会有意想不到的好事，发生在平凡的一天。']];
+draw.onclick=()=>{const [t,c]=signs[Math.floor(Math.random()*signs.length)];blessing.innerHTML=`<span class="tag">${t}</span><div>${c}</div>`;draw.textContent='再抽一张';fire(W/2,H*.3)};
+let wishes=JSON.parse(localStorage.getItem('ny2027wishes')||'[]');
+function render(){wall.innerHTML=wishes.map((w,i)=>`<div class="wish" style="background:${w.color}">🏮 ${w.text}<small>— ${w.name||'匿名朋友'}</small><button class="like" onclick="like(${i})">点灯 ${w.likes||0}</button></div>`).join('')||'<p class="hint">还没有愿望，来挂第一个吧。</p>'}
+function like(i){wishes[i].likes=(wishes[i].likes||0)+1;save();fire(W/2,H*.35)}
+function save(){localStorage.setItem('ny2027wishes',JSON.stringify(wishes));render()}
+form.onsubmit=e=>{e.preventDefault();wishes.unshift({text:wish.value.trim(),name:name.value.trim(),color:color.value,likes:0});wish.value='';save();for(let i=0;i<3;i++)setTimeout(()=>fire(Math.random()*W,H*.25),i*200)};
+render();
+</script>
+</body>
+</html>
